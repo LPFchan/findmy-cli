@@ -112,12 +112,22 @@ func (s *service) call(ctx context.Context, path string, args ...string) (*mcp.C
 		return failure(message), nil, nil
 	}
 	if !json.Valid(out) {
-		return failure("Find My returned invalid JSON"), nil, nil
+		return failure(invalidJSONMessage(out)), nil, nil
 	}
 	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(out)}}}, nil, nil
 }
 func failure(message string) *mcp.CallToolResult {
 	return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: message}}}
+}
+func invalidJSONMessage(out []byte) string {
+	trimmed := strings.TrimSpace(string(out))
+	if trimmed == "" {
+		return "Find My returned no output"
+	}
+	if len(trimmed) > 400 {
+		trimmed = trimmed[:400] + "…"
+	}
+	return "Find My returned invalid JSON: " + trimmed
 }
 func validName(name string) error {
 	if strings.TrimSpace(name) == "" || len(name) > 200 || strings.HasPrefix(name, "-") || strings.ContainsAny(name, "\x00\r\n") {
