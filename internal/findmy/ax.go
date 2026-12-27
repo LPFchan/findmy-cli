@@ -80,7 +80,7 @@ func prepareAXTab(tab string) (AXTree, error) {
 		return AXTree{}, fmt.Errorf("activate Find My: %w", err)
 	}
 	time.Sleep(300 * time.Millisecond)
-	if err := SwitchTab(tab); err != nil {
+	if err := switchTabWithRetry(tab, 10*time.Second, SwitchTab); err != nil {
 		if tree, readErr := ReadAXTree(); readErr == nil {
 			if signInErr := checkAXSignIn(tree); signInErr != nil {
 				return AXTree{}, signInErr
@@ -90,6 +90,22 @@ func prepareAXTab(tab string) (AXTree, error) {
 	}
 	time.Sleep(700 * time.Millisecond)
 	return ReadAXTree()
+}
+
+var tabRetryInterval = 500 * time.Millisecond
+
+// switchTabWithRetry tolerates a Find My instance that is still creating its
+// window after a background launch. SwitchTab reports noValue until the tab
+// control exists, so retry until the timeout rather than failing the read.
+func switchTabWithRetry(tab string, timeout time.Duration, switchTab func(string) error) error {
+	deadline := time.Now().Add(timeout)
+	for {
+		err := switchTab(tab)
+		if err == nil || !time.Now().Before(deadline) {
+			return err
+		}
+		time.Sleep(tabRetryInterval)
+	}
 }
 
 func ReadPeopleAX() ([]Person, error) {

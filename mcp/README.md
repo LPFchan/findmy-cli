@@ -9,8 +9,10 @@ not supported by the CLI. Status only checks Accessibility permission.
 
 Requests that use Find My are serialized because its UI is shared. Each request
 has a 45-second deadline including queue time. Cancellation kills the CLI and
-its Swift helper together before another request uses the UI. Queries can raise
-Find My and select tabs or rows. A logged-in, unlocked macOS session, iCloud
+its Swift helper together before another request uses the UI. Queries launch
+Find My in the background without stealing focus, then select tabs or rows; a
+cold launch can take a few seconds before the sidebar is ready. A logged-in,
+unlocked macOS session, iCloud
 sign-in, and Accessibility permission for the installed helper are required.
 The server remains available when Accessibility is missing; status reports the
 missing grant and location tools return an error.

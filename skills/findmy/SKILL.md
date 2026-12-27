@@ -10,7 +10,7 @@ description: |
 
 # Find My Location Query
 
-Wraps the `findmy` CLI bundled with this plugin. The CLI activates FindMy.app,
+Wraps the `findmy` CLI bundled with this plugin. The CLI launches FindMy.app in the background,
 switches to the People tab, and parses its Accessibility tree. It does not
 capture the screen or run OCR.
 
