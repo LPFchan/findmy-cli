@@ -144,8 +144,9 @@ development helper can require reauthorizing that binary.
   extracted.
 - The FindMy.app window must be openable on this Mac (you must be signed in to
   iCloud and have at least one friend sharing).
-- This brings FindMy.app to the foreground and can steal focus while switching
-  tabs or selecting a detail row.
+- FindMy.app is launched in the background without stealing focus. A cold
+  launch can take a few seconds before its sidebar is ready, so tab selection
+  is retried briefly. FindMy.app stays running in the background afterwards.
 - `play-sound` supports Devices only. It rejects missing and ambiguous matches,
   performs a dry run without `--confirm`, re-resolves and verifies the exact
   target in the confirmed helper process, and cannot invoke Lost Mode, erase,

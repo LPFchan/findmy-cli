@@ -155,3 +155,17 @@ func TestTimeoutStopsChildHoldingOutputPipe(t *testing.T) {
 		t.Fatalf("timed-out child survived: %v after %v", err, time.Since(start))
 	}
 }
+
+func TestInvalidJSONMessageKeepsShortOutputAndTruncatesLongOutput(t *testing.T) {
+	if got := invalidJSONMessage([]byte("  warning: sidebar hidden\n")); !strings.Contains(got, "warning: sidebar hidden") {
+		t.Fatalf("short output not surfaced: %q", got)
+	}
+	if got := invalidJSONMessage(nil); got != "Find My returned no output" {
+		t.Fatalf("empty output message = %q", got)
+	}
+	long := strings.Repeat("x", 600)
+	got := invalidJSONMessage([]byte(long))
+	if !strings.Contains(got, "…") || len(got) > 450 {
+		t.Fatalf("long output not truncated: %d bytes", len(got))
+	}
+}

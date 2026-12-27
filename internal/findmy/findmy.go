@@ -1,6 +1,7 @@
 package findmy
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -106,12 +107,28 @@ func requireAccessibility() error {
 }
 
 func Activate() error {
-	return exec.Command("open", "-b", "com.apple.findmy").Run()
+	// Launch Find My in the background so a refresh never steals focus from
+	// whatever the user is doing. Find My keeps refreshing its data and
+	// exposing its Accessibility tree while it runs behind other windows.
+	return exec.Command("open", "-g", "-b", "com.apple.findmy").Run()
 }
 
 func SwitchTab(name string) error {
-	_, err := runHelper("select-tab", "--label", name)
-	return err
+	cmd := exec.Command(helper(), "select-tab", "--label", name)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		// Surface the helper's own message (for example "could not select tab
+		// Devices: AXError -25212" while Find My is still launching) through the
+		// returned error. Writing it to stderr here would leak each failed retry
+		// attempt into the MCP server's combined output and corrupt the CLI's
+		// JSON response.
+		if msg := strings.TrimSpace(stderr.String()); msg != "" {
+			return errors.New(msg)
+		}
+		return err
+	}
+	return nil
 }
 
 // RequireSidebarVisible returns an error when the People/Devices/Items
